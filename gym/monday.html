@@ -1,0 +1,380 @@
+import React, { useState, useEffect } from 'react';
+import { Play, Pause, RotateCcw, Check, Info, ChevronDown, ChevronUp, Activity, Coffee, Flame, Droplets, ArrowRight } from 'lucide-react';
+
+const WORKOUT_DATA = {
+  title: "Day 1: Structural Integrity",
+  philosophy: "Stimulate, don't annihilate. Leave 2 reps in the tank.",
+  preFlight: [
+    { id: 'pf1', text: "Drink Celsius (T-Minus 20m)", icon: <Coffee className="w-4 h-4" /> },
+    { id: 'pf2', text: "Phone on 'Do Not Disturb'", icon: <Activity className="w-4 h-4" /> },
+    { id: 'pf3', text: "Mental Check: Clinical work, not social hour", icon: <Activity className="w-4 h-4" /> }
+  ],
+  warmUp: [
+    { id: 'wu1', title: "Treadmill Walk", duration: "3 mins", details: "Speed: 2.5-3.0 mph, Incline: 1.0%. Just move blood." },
+    { id: 'wu2', title: "Cat-Cow Stretch", duration: "1 min", details: "Arch back up, sink down. Wake up the spine." },
+    { id: 'wu3', title: "Glute Bridges", duration: "2 sets of 10", details: "Squeeze glutes to lift hips. Wake up hips so back doesn't take over." }
+  ],
+  exercises: [
+    {
+      id: 'ex1',
+      name: "Leg Press (Primary Driver)",
+      sets: 3,
+      reps: "10-12",
+      rpe: "RPE 7",
+      setup: "Sumo Stance: Feet high and wide, toes out.",
+      cues: "Allow torso to drop between legs. Protects lower back.",
+      why: "Opens hips, saves abdomen from being crushed.",
+      rest: 90
+    },
+    {
+      id: 'ex2',
+      name: "Machine Chest Press",
+      sets: 3,
+      reps: "10-12",
+      setup: "Standard machine setup.",
+      cues: "Pin shoulder blades back against seat. Don't roll shoulders forward.",
+      why: "Machine offers stability dumbbells don't have yet.",
+      rest: 90
+    },
+    {
+      id: 'ex3',
+      name: "Lat Pulldown",
+      sets: 3,
+      reps: "10-12",
+      setup: "Standard pulldown bar.",
+      cues: "Elbows to back pockets. Pull to upper chest, not belly button.",
+      why: "Engages lats and fights 'desk job' slump.",
+      rest: 90
+    },
+    {
+      id: 'ex4',
+      name: "Seated DB Overhead Press",
+      sets: 2,
+      reps: "10-12",
+      setup: "Dumbbells, seated bench.",
+      cues: "Neutral Grip (palms facing each other) or slightly angled.",
+      why: "Neutral grip is safer for the rotator cuff.",
+      rest: 90
+    },
+    {
+      id: 'ex5',
+      name: "Plank",
+      sets: 3,
+      reps: "Failure (15-30s)",
+      setup: "Forearms and toes.",
+      cues: "Squeeze glutes hard. If back sags, stop immediately.",
+      why: "Building a corset of muscle around your spine.",
+      rest: 60
+    }
+  ],
+  postWorkout: [
+    { id: 'pw1', text: "Static Chest Stretch (30s/side)", icon: <Activity className="w-4 h-4" /> },
+    { id: 'pw2', text: "Finish Water Bottle", icon: <Droplets className="w-4 h-4" /> },
+    { id: 'pw3', text: "Protein Shake (Within 45m)", icon: <Flame className="w-4 h-4" /> },
+    { id: 'pw4', text: "Dinner: Beef/Spinach or Chicken/Sweet Potato", icon: <Flame className="w-4 h-4" /> }
+  ]
+};
+
+const RestTimer = ({ defaultTime = 90 }) => {
+  const [timeLeft, setTimeLeft] = useState(defaultTime);
+  const [isActive, setIsActive] = useState(false);
+
+  useEffect(() => {
+    let interval = null;
+    if (isActive && timeLeft > 0) {
+      interval = setInterval(() => {
+        setTimeLeft(timeLeft - 1);
+      }, 1000);
+    } else if (timeLeft === 0) {
+      setIsActive(false);
+    }
+    return () => clearInterval(interval);
+  }, [isActive, timeLeft]);
+
+  const toggleTimer = () => setIsActive(!isActive);
+  const resetTimer = () => {
+    setIsActive(false);
+    setTimeLeft(defaultTime);
+  };
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 p-4 pb-6 shadow-xl z-50">
+      <div className="max-w-md mx-auto flex items-center justify-between">
+        <div className="flex flex-col">
+          <span className="text-xs text-slate-400 uppercase tracking-wider font-bold">Rest Timer</span>
+          <span className={`text-2xl font-mono font-bold ${timeLeft === 0 ? 'text-green-500' : 'text-white'}`}>
+            {formatTime(timeLeft)}
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <button 
+            onClick={toggleTimer}
+            className={`p-3 rounded-full ${isActive ? 'bg-amber-600 text-white' : 'bg-emerald-600 text-white'} active:scale-95 transition-transform`}
+          >
+            {isActive ? <Pause size={24} /> : <Play size={24} />}
+          </button>
+          <button 
+            onClick={resetTimer}
+            className="p-3 rounded-full bg-slate-700 text-slate-300 active:scale-95 transition-transform"
+          >
+            <RotateCcw size={24} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ExerciseCard = ({ exercise }) => {
+  const [setsCompleted, setSetsCompleted] = useState(new Array(exercise.sets).fill(false));
+  const [expanded, setExpanded] = useState(false);
+
+  const toggleSet = (index) => {
+    const newSets = [...setsCompleted];
+    newSets[index] = !newSets[index];
+    setSetsCompleted(newSets);
+  };
+
+  const allComplete = setsCompleted.every(Boolean);
+
+  return (
+    <div className={`mb-4 rounded-xl border transition-all duration-300 ${allComplete ? 'bg-slate-900 border-emerald-900/50' : 'bg-slate-800 border-slate-700'}`}>
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className={`font-bold text-lg ${allComplete ? 'text-emerald-400' : 'text-white'}`}>
+            {exercise.name}
+          </h3>
+          <button onClick={() => setExpanded(!expanded)} className="text-slate-400 p-1">
+            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+          </button>
+        </div>
+
+        <div className="flex gap-4 text-sm text-slate-400 mb-4">
+          <span className="flex items-center"><Activity size={14} className="mr-1" /> {exercise.sets} Sets</span>
+          <span>{exercise.reps} Reps</span>
+          {exercise.rpe && <span className="text-amber-400">{exercise.rpe}</span>}
+        </div>
+
+        {/* Sets Tracker */}
+        <div className="flex justify-between items-center bg-slate-900/50 p-3 rounded-lg mb-2">
+          <span className="text-xs font-bold text-slate-500 uppercase">Track Sets</span>
+          <div className="flex gap-3">
+            {setsCompleted.map((isComplete, idx) => (
+              <button
+                key={idx}
+                onClick={() => toggleSet(idx)}
+                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-200 ${
+                  isComplete 
+                    ? 'bg-emerald-600 border-emerald-600 text-white scale-105 shadow-[0_0_10px_rgba(16,185,129,0.4)]' 
+                    : 'bg-transparent border-slate-600 text-slate-600 hover:border-slate-500'
+                }`}
+              >
+                {isComplete ? <Check size={20} /> : <span className="font-bold text-sm">{idx + 1}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Expanded Details */}
+        {expanded && (
+          <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-3 animate-in fade-in slide-in-from-top-2">
+            <div>
+              <span className="text-xs uppercase text-slate-500 font-bold block mb-1">Setup</span>
+              <p className="text-slate-300 text-sm leading-relaxed">{exercise.setup}</p>
+            </div>
+            <div>
+              <span className="text-xs uppercase text-amber-500 font-bold block mb-1">Cues</span>
+              <p className="text-slate-300 text-sm leading-relaxed">{exercise.cues}</p>
+            </div>
+            <div>
+              <span className="text-xs uppercase text-blue-400 font-bold block mb-1">Why?</span>
+              <p className="text-slate-400 text-xs italic">{exercise.why}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ChecklistItem = ({ item, isChecked, onToggle }) => (
+  <div 
+    onClick={onToggle}
+    className={`flex items-center p-3 rounded-lg cursor-pointer border transition-all ${
+      isChecked 
+        ? 'bg-emerald-900/20 border-emerald-900/50' 
+        : 'bg-slate-800 border-slate-700 hover:bg-slate-750'
+    }`}
+  >
+    <div className={`w-5 h-5 rounded border mr-3 flex items-center justify-center transition-colors ${
+      isChecked ? 'bg-emerald-500 border-emerald-500' : 'border-slate-500'
+    }`}>
+      {isChecked && <Check size={14} className="text-white" />}
+    </div>
+    <div className={isChecked ? 'text-slate-500 line-through' : 'text-slate-200'}>
+      {item.text || item.title}
+      {item.details && <p className="text-xs text-slate-500 mt-1 no-underline">{item.details}</p>}
+    </div>
+  </div>
+);
+
+export default function App() {
+  const [view, setView] = useState('intro'); // intro, workout, complete
+  const [checkedPre, setCheckedPre] = useState({});
+  const [checkedWarm, setCheckedWarm] = useState({});
+  const [checkedPost, setCheckedPost] = useState({});
+  const [rpe, setRpe] = useState(5);
+
+  const toggleCheck = (id, state, setter) => {
+    setter(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const calculateProgress = () => {
+    // Simple logic to show progress bar, rough estimate
+    const total = Object.keys(WORKOUT_DATA.exercises).length + Object.keys(WORKOUT_DATA.warmUp).length;
+    // ... just visual candy in a real app
+    return "30%"; 
+  };
+
+  const renderIntro = () => (
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+        <h2 className="text-2xl font-bold text-white mb-2">Pre-Flight Checklist</h2>
+        <p className="text-slate-400 text-sm mb-4">T-Minus 20 Mins</p>
+        <div className="space-y-3">
+          {WORKOUT_DATA.preFlight.map(item => (
+            <ChecklistItem 
+              key={item.id} 
+              item={item} 
+              isChecked={!!checkedPre[item.id]} 
+              onToggle={() => toggleCheck(item.id, checkedPre, setCheckedPre)} 
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-bold text-white">Phase 1: Warm-Up</h2>
+          <span className="text-xs font-bold bg-amber-900/50 text-amber-400 px-2 py-1 rounded">DO NOT SKIP</span>
+        </div>
+        <div className="space-y-3">
+          {WORKOUT_DATA.warmUp.map(item => (
+            <ChecklistItem 
+              key={item.id} 
+              item={item} 
+              isChecked={!!checkedWarm[item.id]} 
+              onToggle={() => toggleCheck(item.id, checkedWarm, setCheckedWarm)} 
+            />
+          ))}
+        </div>
+      </div>
+
+      <button 
+        onClick={() => setView('workout')}
+        className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-lg shadow-lg shadow-emerald-900/50 transition-all active:scale-95 flex items-center justify-center gap-2"
+      >
+        Start The Work <ArrowRight size={20} />
+      </button>
+      
+      <p className="text-center text-xs text-slate-500">
+        "We are playing the long game."
+      </p>
+    </div>
+  );
+
+  const renderWorkout = () => (
+    <div className="space-y-6 pb-24 animate-in slide-in-from-right duration-300">
+      <div className="flex items-center justify-between text-slate-400 text-sm mb-2">
+        <span>Phase 2: The Work</span>
+        <span>Tempo: 2s up / 2s down</span>
+      </div>
+
+      {WORKOUT_DATA.exercises.map(ex => (
+        <ExerciseCard key={ex.id} exercise={ex} />
+      ))}
+
+      <button 
+        onClick={() => setView('complete')}
+        className="w-full py-4 bg-slate-800 border border-slate-700 text-slate-300 hover:text-white font-bold rounded-xl transition-all mt-8"
+      >
+        Proceed to Cool Down
+      </button>
+      
+      <RestTimer />
+    </div>
+  );
+
+  const renderComplete = () => (
+    <div className="space-y-6 animate-in slide-in-from-right duration-300">
+      <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+        <h2 className="text-xl font-bold text-white mb-4">Phase 3: Cool Down</h2>
+        <div className="space-y-3">
+          {WORKOUT_DATA.postWorkout.map(item => (
+            <ChecklistItem 
+              key={item.id} 
+              item={item} 
+              isChecked={!!checkedPost[item.id]} 
+              onToggle={() => toggleCheck(item.id, checkedPost, setCheckedPost)} 
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl text-center">
+        <h2 className="text-xl font-bold text-white mb-2">Session RPE Check</h2>
+        <p className="text-slate-400 text-sm mb-6">How hard was this on a scale of 1-10?</p>
+        
+        <div className="flex items-center justify-between gap-4 mb-4">
+          <button 
+            onClick={() => setRpe(Math.max(1, rpe - 1))}
+            className="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white"
+          >
+            -
+          </button>
+          <div className="text-4xl font-bold text-emerald-400">{rpe}</div>
+          <button 
+            onClick={() => setRpe(Math.min(10, rpe + 1))}
+            className="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center text-white"
+          >
+            +
+          </button>
+        </div>
+        <p className="text-xs text-slate-500 italic">Target for Week 1 was 7/10 (Smooth)</p>
+      </div>
+
+      <div className="bg-amber-900/20 border border-amber-900/50 p-4 rounded-xl">
+        <h3 className="text-amber-500 font-bold mb-1 flex items-center gap-2"><Info size={16}/> Mental Trap</h3>
+        <p className="text-amber-200/80 text-sm">
+          You might feel like you could have done more. <span className="font-bold text-white">Do not.</span> The soreness will hit you Wednesday. We are playing the long game.
+        </p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-emerald-500/30">
+      <div className="max-w-md mx-auto min-h-screen flex flex-col">
+        {/* Header */}
+        <header className="p-6 pb-2">
+          <h1 className="text-3xl font-black text-white tracking-tight uppercase italic">Day 1</h1>
+          <p className="text-emerald-500 font-bold tracking-wide uppercase text-sm">Structural Integrity</p>
+        </header>
+
+        {/* Content */}
+        <main className="flex-1 p-4">
+          {view === 'intro' && renderIntro()}
+          {view === 'workout' && renderWorkout()}
+          {view === 'complete' && renderComplete()}
+        </main>
+      </div>
+    </div>
+  );
+}
+
