@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy policy - pokevalue</title>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; line-height: 1.6; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.2em; margin-top: 1.8em; }
+a { color: #007bff; }
+li { margin-bottom: 0.4em; }
+.note { color: #555; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>Privacy policy for pokevalue</h1>
+<p>Last updated: 2026-12-08</p>
+
+<p>pokevalue ("the application") is a personal, non-commercial research tool that William
+Cornelius ("I") runs in a Docker container on a server that I control and administer myself,
+to research Pokemon trading card prices for my own collecting. It has one user: me. It is not
+offered to anyone else, has no accounts, sign-in or website for other people, and does not ask
+any eBay user to sign in or grant access to their eBay account.</p>
+
+<h2>What data the application handles</h2>
+
+<p><strong>eBay listing data.</strong> The application uses the official eBay Browse and
+Taxonomy APIs, with an application token only, to read public information about active eBay
+listings: title, item id, listing URL, price, shipping and import-charge quotes, condition,
+item specifics, item location, auction end time and bids. It also reads the seller's public
+username and feedback rating. It uses this data only to compare each listing with card values
+from non-eBay sources and to show the results to me. It never bids, buys or contacts anyone.</p>
+
+<p><strong>Personal information of eBay users.</strong> The only personal information involved
+is the seller's public username and feedback rating returned with a listing. The application
+uses the feedback rating only while it runs, to skip listings from sellers with very little
+feedback. It never displays the seller's username, never shares it, does not profile sellers,
+and does not combine it with other data. What it may keep of a seller (see the ask archive
+below) is a salted one-way hash of the username, from which the username cannot be recovered
+and which identifies no person to anyone but the operator holding the local salt.</p>
+
+<p><strong>Data about me.</strong> The application holds my own API keys and settings in a
+local configuration file on that server, readable only by me, which is passed to the container
+when it starts. It does not collect analytics, use cookies or track anyone.</p>
+
+<h2>Where data is stored and for how long</h2>
+
+<p>Everything is processed on that server, in the container and its data volume, unless stated
+otherwise below. The container's log holds counts and statuses only, never eBay listing
+content and never the full name of an eBay user.</p>
+
+<ul>
+<li><strong>Raw eBay listing data (titles, item ids, URLs, images, aspects):</strong> kept in
+memory only while a run lasts (usually a few minutes). It is not written to disk, to a
+database, to reports or to logs.</li>
+<li><strong>Ask archive.</strong> For matched listings only, the application keeps a denatured
+historical record for at most 180 days: the card, grade and variant from my own catalog, the
+asking price and shipping, the listing format, the item's country, a salted one-way hash of
+the listing id, a salted one-way hash of the seller's username, and my own computed fair value
+and confidence. No title, no plain listing id, no plain username, no images, no item
+specifics. Expired rows are deleted automatically and the deleted bytes are overwritten in the
+database file.</li>
+<li><strong>Records kept in the local database, none of which contain eBay listing content:</strong>
+counts of API calls per day; the eBay access token until it expires (about 2 hours); temporary
+"wait before calling again" flags after a rate limit; scheduling state; salted one-way hashes
+of listing ids and prices, used so that I am not notified twice about the same listing - they
+expire after 14 days, or 48 hours for "already checked" records.</li>
+<li><strong>Card certification records from PSA:</strong> stored by certification number, so
+the same certificate is not looked up twice. Found records are kept; "not found" answers
+expire after 24 hours.</li>
+<li><strong>Backups:</strong> copies of the local database are kept on that server, readable
+only by me, for at most 30 days, then deleted. They hold the same records as the database
+above, kept for the life of the backup, and no plain eBay listing content.</li>
+<li><strong>Push notifications:</strong> when the application finds a listing worth a look, it
+sends me a notification through ntfy.sh. The notification contains the card's name, number,
+set and grade from my own catalog, the listing's price and shipping, my estimated cost, profit
+and return, for auctions the time left and number of bids, a link to the eBay listing, and the
+time the data was fetched. It never contains the seller's username or feedback, the listing
+title, item specifics or images. ntfy.sh keeps each message on its servers for up to 12 hours
+so that it can be delivered to a phone that was offline. For the Android and iOS apps, ntfy.sh
+relays messages through Google Firebase Cloud Messaging (and Apple's push service for iOS).
+See ntfy's privacy policy at https://docs.ntfy.sh/privacy/. Notifications stay in my phone's
+notification history until I clear them.</li>
+</ul>
+
+<h2>Sharing</h2>
+
+<p>I do not sell, rent, share or publish any of this data. eBay data is not used to build the
+application's card price histories, which come from non-eBay sources. The only third parties
+that receive data are the services needed to deliver my own notifications (named above). They
+handle it under their own privacy policies.</p>
+
+<h2>Requests to delete data</h2>
+
+<p>The application is subscribed to eBay's Marketplace Account Deletion notifications. If you
+are an eBay user whose account was closed and you believe this application holds data about
+you, contact me (below) and I will check and delete it. All data the application can associate
+with a seller is indexed by a salted one-way hash of the seller's public username; on an
+account-deletion notification the application deletes every matching row immediately and
+irreversibly.</p>
+
+<h2>Consistency with eBay's Privacy Notice</h2>
+
+<p>The application processes eBay data only as the eBay API License Agreement and the eBay
+Privacy Notice allow, and never in a way eBay itself could not.</p>
+
+<h2>Changes</h2>
+
+<p>If I change how the application handles data, I will update this page and the "Last
+updated" date before the change takes effect.</p>
+
+<h2>Contact</h2>
+
+<p><a href="mailto:security@dubc.io">security@dubc.io</a></p>
+
+</body>
+</html>
